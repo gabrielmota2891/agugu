@@ -6,7 +6,8 @@ Minijuego de béisbol de un toque con los equipos de la pelota dominicana. Es un
 - Eliges tu equipo. El rival sale al azar.
 - Tú bateas en la baja de cada entrada. El rival anota sus carreras en la alta, de forma simulada.
 - Toca la pantalla cuando la bola llegue a la zona de strike. Con mejor timing, el batazo va más lejos: jonrón, triple, doble, sencillo o foul.
-- Los lanzamientos son recta, slider, curva y cambio, y van más rápido en cada entrada.
+- Los lanzamientos son recta, slider, curva y cambio. **La velocidad sube en cada entrada**: +2 mph y alrededor de 12% menos tiempo de vuelo por entrada. La recta tarda ~700 ms en la 1ª, ~600 ms en la 2ª y ~530 ms en la 3ª. El marcador muestra ⚡ según el nivel de velocidad.
+- Los personajes tienen cuerpo con articulaciones: el pitcher hace su windup (levanta la pierna, arma el brazo y suelta), el bateador da el paso y gira al hacer swing, y los corredores **salen corriendo** por las bases desde el batazo.
 - Se juegan 3 entradas. Si quedan empatados, hay entradas extra. Puedes ganar con walk-off.
 
 ## Integración en la app
@@ -19,6 +20,7 @@ Minijuego de béisbol de un toque con los equipos de la pelota dominicana. Es un
 
 ## Ajustes rápidos (en `index.html`)
 - `WIN` define las ventanas de timing en ms y controla la dificultad.
+- En `nextPitch()`, `speedUp` y `+ 2*lvl` controlan cuánto acelera el pitcher en cada entrada.
 - `INNINGS` define cuántas entradas tiene el juego.
 - `TEAMS` tiene los nombres y colores de los equipos.
 - En `rivalHalf()` está la distribución de carreras del rival.

@@ -245,8 +245,8 @@ function resize(){
   const zw = Math.min(W*.32, 150), zh = zw*1.2;
   const zx = cx - zw/2, zy = plateY - zh - H*.07;
   G = { cx, plateY, zw, zh, zx, zy,
-        wallY: H*.27, secondY: H*.40, baseY: H*.52, baseDX: W*.36, moundY: H*.475,
-        br: zw*.095 };
+        wallY: H*.27, secondY: H*.37, baseY: H*.52, baseDX: W*.36, moundY: H*.475,
+        br: zw*.095, ph: H*.1, bh: zh*1.2 };
 }
 addEventListener("resize", resize);
 
@@ -258,6 +258,8 @@ let P = null;            // current pitch
 let F = null;            // ball flight after contact
 let swingAt = -1;
 let parts = [];          // confetti
+let runners = [];        // corredores visibles {f, target, ms, phase, alpha, doomed, fade}
+let batterAway = false;  // el bateador salió corriendo
 let timers = [];
 const later = (ms, fn) => timers.push(setTimeout(fn, ms));
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
@@ -268,7 +270,7 @@ function newGame(team){
   const rival = pick(TEAMS.filter(t => t !== team));
   S = { team, rival, inning:1, outs:0, balls:0, strikes:0, bases:[0,0,0],
         my:[], riv:[], hits:0, hr:0, k:0, bb:0, swungOnce:false };
-  P = F = null; parts = [];
+  P = F = null; parts = []; runners = [];
   $("start").classList.remove("on"); $("end").classList.remove("on");
   $("hud").style.display = "block";
   badge($("hMeB"), team); badge($("hRiB"), rival);
@@ -289,6 +291,7 @@ function startInning(){
   const r = rivalHalf();
   S.riv.push(r); S.my.push(0);
   S.outs = S.balls = S.strikes = 0; S.bases = [0,0,0];
+  runners = []; batterAway = false;
   hud();
   const riv = S.rival.short;
   card("ALTA DE LA " + ord(S.inning),
@@ -297,16 +300,18 @@ function startInning(){
   later(1700, () => {
     if (S.inning >= INNINGS && total(S.my) > total(S.riv)) return gameOver(true);
     const diff = total(S.riv) - total(S.my);
+    const fast = S.inning > 1 ? " · ⚡ Recta hasta " + (99 + 2*Math.min(S.inning-1,4)) + " mph" : "";
     card("BAJA DE LA " + ord(S.inning), "¡A batear!",
-         diff > 0 ? "Abajo por " + diff : diff < 0 ? "Arriba por " + (-diff) : "Juego empatado", 1300);
-    later(1500, () => { if (!S.swungOnce) $("hint").style.display = "block"; nextPitch(); });
+         (diff > 0 ? "Abajo por " + diff : diff < 0 ? "Arriba por " + (-diff) : "Juego empatado") + fast, S.inning > 1 ? 1700 : 1300);
+    later(S.inning > 1 ? 1900 : 1500, () => { if (!S.swungOnce) $("hint").style.display = "block"; nextPitch(); });
   });
 }
 
 function nextPitch(){
   const type = weighted(PITCHES);
-  const mph = Math.round(rnd(type.mph[0], type.mph[1]));
-  const speedUp = Math.max(.82, 1 - .05*(S.inning-1));
+  const lvl = Math.min(S.inning - 1, 4);                       // 0 en la 1ª … sube cada entrada
+  const mph = Math.min(104, Math.round(rnd(type.mph[0], type.mph[1])) + 2*lvl);
+  const speedUp = Math.pow(.88, lvl);                           // 1ª 100%, 2ª 88%, 3ª 77% del tiempo de vuelo
   const inZone = Math.random() < .62;
   const {zx, zy, zw, zh, br} = G;
   let tx, ty;
@@ -318,13 +323,14 @@ function nextPitch(){
     else if (side === 2){ tx = rnd(zx, zx+zw); ty = zy - m; }
     else { tx = rnd(zx, zx+zw); ty = zy+zh + m; }
   }
-  P = { type, mph, inZone, tx, ty, sx: G.cx + 6, sy: G.moundY - H*.045,
+  P = { type, mph, inZone, tx, ty, sx: G.cx - G.ph*.12, sy: G.moundY - G.ph*.86,
         dir: Math.random()<.5 ? -1 : 1,
-        dur: 640 * (95/mph) * speedUp,
+        dur: 700 * (95/mph) * speedUp,
         release: 0, arrive: 0, swung:false, whiff:false, done:false };
   phase = "windup";
   P.windStart = performance.now();
-  P.windDur = rnd(650, 1150);
+  P.windDur = rnd(800, 1250) * (1 - .08*lvl);
+  batterAway = false;
   $("pitchInfo").style.opacity = 0;
 }
 
@@ -388,6 +394,9 @@ function swing(now){
     arc = tier===1 ? H*.05 : H*.22; dur = tier===1 ? 700 : 1000;
   }
   F = { x0:b.x, y0:b.y, x1, y1, arc, dur, start:now, r0:b.r, kind };
+  const nb = {"1b":1,"2b":2,"3b":3,"hr":4}[kind];
+  if (nb) runHit(nb);
+  else if (kind === "ground" || kind === "fly") runOut(kind);
   phase = "flight";
   sfx.crack(tier >= 3);
   buzz(tier === 4 ? [30,40,60] : 25);
@@ -411,7 +420,7 @@ function takePitch(){
     banner(P.whiff ? "¡STRIKE!" : "STRIKE", P.whiff ? "Abanicó" : "Cantado", "var(--text)", true);
   } else {
     S.balls++;
-    if (S.balls >= 4){ S.bb++; banner("BASE POR BOLAS", "", "#4cd08a"); walk(); return afterPlay(); }
+    if (S.balls >= 4){ S.bb++; banner("BASE POR BOLAS", "", "#4cd08a"); runWalk(); walk(); return afterPlay(); }
     banner("BOLA", "", "#4cd08a", true);
   }
   hud(); phase = "wait"; later(900, nextPitch);
@@ -426,6 +435,7 @@ function landFlight(){
     hud(); phase = "wait"; return later(900, nextPitch);
   }
   if (k === "ground" || k === "fly" || k === "pop"){
+    runners.forEach(e => { if (e.doomed) e.fade = true; });
     banner("OUT", k === "ground" ? pick(["Rolata al campo corto","Rolata a segunda","Rolata a tercera"])
                 : k === "pop" ? "Foul atrapado"
                 : pick(["Elevado al center","Atrapada en la pista","Elevado al left","Línea al right"]), "var(--bad)");
@@ -466,8 +476,9 @@ function out(){
 function afterPlay(){
   resetCount(); hud();
   phase = "wait";
-  if (S.inning >= INNINGS && total(S.my) > total(S.riv)) return later(1500, () => gameOver(true, true));
-  later(1300, nextPitch);
+  const busy = runBusy();
+  if (S.inning >= INNINGS && total(S.my) > total(S.riv)) return later(Math.max(1500, busy + 400), () => gameOver(true, true));
+  later(Math.max(1300, busy + 300), nextPitch);
 }
 function endHalf(){
   const me = total(S.my), rv = total(S.riv);
@@ -507,7 +518,7 @@ function gameOver(win, walkoff){
 /* ================= UI ================= */
 function hud(){
   $("hMeR").textContent = total(S.my); $("hRiR").textContent = total(S.riv);
-  $("hInn").textContent = "▼ " + ord(S.inning);
+  $("hInn").textContent = "▼ " + ord(S.inning) + "  " + "⚡".repeat(Math.min(S.inning, 5));
   const set = (cls, n) => document.querySelectorAll(".dot."+cls).forEach((d,i) => d.classList.toggle("on", i < n));
   set("b", S.balls); set("s", S.strikes); set("o", S.outs);
 }
@@ -580,7 +591,6 @@ function drawField(){
   [p1, p2, p3].forEach((p, i) => {
     ctx.save(); ctx.translate(p[0], p[1]); ctx.scale(1, .5); ctx.rotate(Math.PI/4);
     ctx.fillStyle = "#fff"; ctx.fillRect(-5,-5,10,10); ctx.restore();
-    if (S && S.bases[i]) runner(p[0], p[1]);
   });
   // home plate
   ctx.fillStyle = "#e9eef5";
@@ -590,43 +600,205 @@ function drawField(){
   ctx.closePath(); ctx.fill();
 }
 
-function runner(x, y){
-  const c = myTeam ? myTeam.color : "#fff", s = H*.022;
-  ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(x, y+2, s*.6, s*.2, 0, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(x - s*.35, y - s*1.4, s*.7, s*1.2, s*.3); ctx.fill();
-  ctx.beginPath(); ctx.arc(x, y - s*1.65, s*.32, 0, Math.PI*2); ctx.fill();
-  ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
+/* ================= PERSONAJES ================= */
+const SKINS = ["#8a5536", "#a86f48", "#6b3f24", "#bf8a63", "#7a4a2e"];
+function shade(hex, k){
+  const n = parseInt(hex.slice(1), 16);
+  return "rgb(" + Math.round((n>>16)*k) + "," + Math.round((n>>8&255)*k) + "," + Math.round((n&255)*k) + ")";
+}
+function kitFor(team, i){
+  return { jersey: team.color, jerseyD: shade(team.color, .72), pants: "#e9edf3", pantsD: "#b9c2cf",
+           sock: shade(team.color, .9), skin: SKINS[i % SKINS.length], skinD: shade(SKINS[i % SKINS.length], .8) };
+}
+// segmento con grosor variable y puntas redondas
+function taper(a, b, w1, w2, c){
+  const dx = b[0]-a[0], dy = b[1]-a[1], L = Math.hypot(dx, dy) || 1, nx = -dy/L, ny = dx/L;
+  ctx.fillStyle = c; ctx.beginPath();
+  ctx.moveTo(a[0]+nx*w1/2, a[1]+ny*w1/2); ctx.lineTo(b[0]+nx*w2/2, b[1]+ny*w2/2);
+  ctx.lineTo(b[0]-nx*w2/2, b[1]-ny*w2/2); ctx.lineTo(a[0]-nx*w1/2, a[1]-ny*w1/2); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(a[0], a[1], w1/2, 0, Math.PI*2); ctx.arc(b[0], b[1], w2/2, 0, Math.PI*2); ctx.fill();
+}
+const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+function circle(p, r, c){ ctx.fillStyle = c; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI*2); ctx.fill(); }
+
+function drawLeg(hip, knee, foot, h, k, back, face){
+  const pants = back ? k.pantsD : k.pants;
+  taper(hip, knee, h*.105, h*.08, pants);
+  taper(knee, foot, h*.08, h*.055, pants);
+  taper(mix(knee, foot, .5), foot, h*.062, h*.052, back ? shade(k.jersey, .55) : k.sock);   // medias
+  if (face) taper([foot[0] - face*h*.02, foot[1]], [foot[0] + face*h*.07, foot[1] + h*.008], h*.05, h*.04, "#141414");
+  else { ctx.fillStyle = "#141414"; ctx.beginPath(); ctx.ellipse(foot[0], foot[1], h*.04, h*.022, 0, 0, Math.PI*2); ctx.fill(); }
+}
+function drawArm(sh, el, hand, h, k, back){
+  taper(sh, el, h*.07, h*.056, back ? k.skinD : k.skin);
+  taper(sh, mix(sh, el, .55), h*.08, h*.07, back ? k.jerseyD : k.jersey);   // manga
+  taper(el, hand, h*.056, h*.044, back ? k.skinD : k.skin);
+  circle(hand, h*.03, back ? k.skinD : k.skin);
+}
+function drawHead(neck, head, h, k, face, helmet){
+  taper(neck, head, h*.05, h*.05, k.skinD);
+  circle(head, h*.062, k.skin);
+  ctx.fillStyle = k.jersey;
+  if (helmet){
+    ctx.beginPath(); ctx.arc(head[0] - face*h*.008, head[1] - h*.006, h*.072, Math.PI*.95, Math.PI*2.05); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(head[0] - face*h*.03, head[1] + h*.01, h*.035, h*.04, 0, 0, Math.PI*2); ctx.fill();   // orejera
+    taper([head[0], head[1] - h*.01], [head[0] + face*h*.085, head[1] - h*.004], h*.02, h*.014, k.jerseyD);           // visera
+    ctx.fillStyle = "rgba(255,255,255,.22)"; ctx.beginPath(); ctx.arc(head[0] - face*h*.02, head[1] - h*.045, h*.016, 0, Math.PI*2); ctx.fill();
+  } else if (face){
+    ctx.beginPath(); ctx.arc(head[0], head[1] - h*.012, h*.064, Math.PI, 0); ctx.fill();
+    taper([head[0], head[1] - h*.014], [head[0] + face*h*.09, head[1] - h*.008], h*.022, h*.012, k.jerseyD);
+  } else {                                      // gorra de frente
+    ctx.beginPath(); ctx.arc(head[0], head[1] - h*.014, h*.064, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = k.jerseyD; ctx.beginPath(); ctx.ellipse(head[0], head[1] - h*.012, h*.07, h*.016, 0, 0, Math.PI*2); ctx.fill();
+  }
 }
 
+/* --- cuerpo de perfil (cinemática directa); unidades = altura, y hacia arriba --- */
+function sidePose(q){
+  const v = (a, l) => [Math.sin(a)*l, -Math.cos(a)*l];
+  const add = (p, d) => [p[0]+d[0], p[1]+d[1]];
+  const hip = [0, 0];
+  const kneeF = add(hip, v(q.tF, .25)), footF = add(kneeF, v(q.tF - q.bF, .26));
+  const kneeB = add(hip, v(q.tB, .25)), footB = add(kneeB, v(q.tB - q.bB, .26));
+  const neck = [Math.sin(q.lean)*.3, Math.cos(q.lean)*.3];
+  const sh = [neck[0]*.9, neck[1]*.9];
+  const head = [neck[0] + Math.sin(q.lean)*.075 + .012, neck[1] + Math.cos(q.lean)*.075];
+  const J = { hip, kneeF, footF, kneeB, footB, neck, sh, head };
+  if (q.aF != null){
+    J.elF = add(sh, v(q.aF, .16)); J.handF = add(J.elF, v(q.aF + q.eF, .15));
+    J.elB = add(sh, v(q.aB, .16)); J.handB = add(J.elB, v(q.aB + q.eB, .15));
+  }
+  const g = Math.min(footF[1], footB[1]);                 // apoyar el pie más bajo en el suelo
+  for (const key in J) J[key] = [J[key][0], J[key][1] - g];
+  return J;
+}
+function toScreen(J, x, y, h, face){
+  const o = {};
+  for (const k in J) o[k] = [x + J[k][0]*h*face, y - J[k][1]*h];
+  return o;
+}
+function drawSide(J, h, k, face, helmet, extra){
+  if (J.elB) drawArm(J.sh, J.elB, J.handB, h, k, true);
+  drawLeg(J.hip, J.kneeB, J.footB, h, k, true, face);
+  taper(J.hip, J.neck, h*.15, h*.16, k.jersey);                 // torso
+  circle(mix(J.hip, J.neck, .06), h*.07, k.pants);              // cadera
+  taper(mix(J.hip, J.neck, .1), mix(J.hip, J.neck, .14), h*.15, h*.15, "#1d1d1d");   // correa
+  drawLeg(J.hip, J.kneeF, J.footF, h, k, false, face);
+  drawHead(J.neck, J.head, h, k, face, helmet);
+  if (extra) extra();
+  if (J.elF) drawArm(J.sh, J.elF, J.handF, h, k, false);
+}
+
+/* --- corredores --- */
+const BASE_MS = 620;
+function basePt(i){
+  const {cx, plateY, baseDX, baseY, secondY, zx, zw} = G;
+  return [[zx - G.bh*.32, plateY], [cx + baseDX, baseY + 3], [cx - W*.06, secondY + 3], [cx - baseDX, baseY + 3], [cx, plateY]][i];
+}
+function runnerPos(f){
+  const i = Math.min(3, Math.floor(f)), u = f - i, a = basePt(i), b = basePt(i + 1);
+  return [lerp(a[0], b[0], u), lerp(a[1], b[1], u), Math.sign(b[0] - a[0]) || 1];
+}
+function figH(y){
+  const {baseY, plateY, secondY} = G;
+  return y >= baseY ? lerp(H*.065, G.bh, clamp((y - baseY)/(plateY - baseY), 0, 1))
+                    : lerp(H*.05, H*.065, clamp((y - secondY)/(baseY - secondY), 0, 1));
+}
+function runHit(n){
+  const ms = n === 4 ? 780 : BASE_MS;
+  runners.forEach(e => { if (!e.doomed){ e.target = Math.min(4, e.target + n); e.ms = ms; } });
+  runners.push({ f: 0, target: Math.min(4, n), ms, phase: 0, alpha: 1, skin: S.hits + S.outs + S.inning });
+  batterAway = true;
+}
+function runWalk(){
+  const b = S.bases;
+  runners.forEach(e => {
+    const t = e.target;
+    if ((t === 1 && b[0]) || (t === 2 && b[0] && b[1]) || (t === 3 && b[0] && b[1] && b[2])){ e.target = t + 1; e.ms = 900; }
+  });
+  runners.push({ f: 0, target: 1, ms: 950, phase: 0, alpha: 1, skin: S.bb + S.inning });
+  batterAway = true;
+}
+function runOut(){
+  runners.push({ f: 0, target: 1, ms: BASE_MS, phase: 0, alpha: 1, doomed: true, skin: S.outs + 2 });
+  batterAway = true;
+}
+function runBusy(){ return runners.reduce((m, e) => Math.max(m, (e.target - e.f)*e.ms), 0); }
+function updateRunners(dt){
+  runners.forEach(e => {
+    if (e.f < e.target){ e.f = Math.min(e.target, e.f + dt/e.ms); e.phase += dt*(e.ms > 800 ? .013 : .017); }
+    if (e.fade) e.alpha -= dt/450;
+  });
+  runners = runners.filter(e => e.f < 4 && e.alpha > 0);
+}
+function drawRunner(e){
+  const [x, y, dir] = runnerPos(e.f), h = figH(y);
+  const k = kitFor(myTeam, e.skin);
+  let q, face = dir;
+  if (e.f < e.target){                                 // carrera: ciclo de zancada
+    const ph = e.phase, s1 = Math.sin(ph), s2 = Math.sin(ph + Math.PI);
+    q = { lean: .32,
+          tF: .78*s1, bF: .25 + 1.15*Math.max(0, Math.cos(ph)),
+          tB: .78*s2, bB: .25 + 1.15*Math.max(0, Math.cos(ph + Math.PI)),
+          aF: -.85*s1, eF: 1.7, aB: -.85*s2, eB: 1.7 };
+  } else {                                             // en la base, despegado hacia la siguiente
+    const nxt = basePt(Math.min(4, Math.round(e.f) + 1));
+    face = Math.sign(nxt[0] - x) || 1;
+    q = { lean: .38, tF: .38, bF: .55, tB: -.3, bB: .45, aF: .35, eF: .6, aB: .15, eB: .7 };
+  }
+  ctx.save(); ctx.globalAlpha = clamp(e.alpha, 0, 1);
+  ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.beginPath(); ctx.ellipse(x, y + 1, h*.16, h*.04, 0, 0, Math.PI*2); ctx.fill();
+  drawSide(toScreen(sidePose(q), x, y, h, face), h, k, face, true);
+  ctx.restore();
+}
+
+/* --- pitcher de frente: poses clave del lanzamiento --- */
+const PK = [
+  { hipA:[-.05,.5], hipB:[.05,.5], kneeA:[-.07,.25], footA:[-.09,0], kneeB:[.07,.25], footB:[.09,0],
+    neck:[0,.8], head:[0,.89], shA:[-.1,.77], shB:[.1,.77], elA:[-.13,.64], handA:[-.03,.62], elB:[.13,.64], handB:[.03,.63] },
+  { hipA:[-.04,.53], hipB:[.06,.53], kneeA:[-.06,.27], footA:[-.08,0], kneeB:[.11,.66], footB:[.08,.4],
+    neck:[-.01,.83], head:[-.01,.92], shA:[-.11,.8], shB:[.09,.8], elA:[-.13,.68], handA:[-.02,.7], elB:[.12,.68], handB:[.02,.71] },
+  { hipA:[-.03,.47], hipB:[.07,.47], kneeA:[-.09,.24], footA:[-.11,0], kneeB:[.19,.27], footB:[.23,0],
+    neck:[.02,.77], head:[.03,.86], shA:[-.09,.75], shB:[.12,.76], elA:[-.22,.83], handA:[-.14,.97], elB:[.25,.72], handB:[.32,.7] },
+  { hipA:[0,.42], hipB:[.1,.42], kneeA:[-.05,.3], footA:[-.15,.22], kneeB:[.18,.22], footB:[.23,0],
+    neck:[.09,.66], head:[.11,.74], shA:[-.01,.65], shB:[.17,.66], elA:[.1,.5], handA:[.21,.38], elB:[.27,.55], handB:[.24,.44] },
+];
+const PK_T = [0, .55, 1, 2];
+function blendPose(A, B, t){ const o = {}; for (const k in A) o[k] = mix(A[k], B[k], t); return o; }
+function pitcherPose(now){
+  if (phase === "windup" && P){
+    const a = clamp((now - P.windStart)/P.windDur, 0, 1);
+    const i = a < .55 ? 0 : 1, u = (a - PK_T[i])/(PK_T[i+1] - PK_T[i]);
+    return blendPose(PK[i], PK[i+1], u*u*(3 - 2*u));
+  }
+  if (P && P.release){
+    const since = now - P.release;
+    if (since < 170) return blendPose(PK[2], PK[3], since/170);
+    if (since < 800) return PK[3];
+    if (since < 1250){ const u = (since - 800)/450; return blendPose(PK[3], PK[0], u*u*(3 - 2*u)); }
+  }
+  return PK[0];
+}
 function drawPitcher(now){
-  const t = S ? S.rival : TEAMS[1];
-  const {cx, moundY} = G, s = H*.075;
-  const top = moundY - s;
-  // wind-up progress: 0..1 during windup, then release
-  let a = 0;
-  if (phase === "windup" && P) a = clamp((now - P.windStart)/P.windDur, 0, 1);
-  else if (P && phase === "pitch") a = 1 + clamp((now - P.release)/200, 0, 1);
-  // legs
-  ctx.strokeStyle = "#dfe6ef"; ctx.lineWidth = s*.12; ctx.lineCap = "round";
-  const kick = a > .3 && a < 1 ? Math.sin((a-.3)/.7*Math.PI)*s*.35 : 0;
-  ctx.beginPath(); ctx.moveTo(cx - s*.1, top + s*.65); ctx.lineTo(cx - s*.15, moundY);
-  ctx.moveTo(cx + s*.1, top + s*.65); ctx.lineTo(cx + s*.15 + kick*.4, moundY - kick); ctx.stroke();
-  // body
-  ctx.fillStyle = t.color;
-  ctx.beginPath(); ctx.roundRect(cx - s*.2, top + s*.18, s*.4, s*.52, s*.12); ctx.fill();
-  // arm
-  let ang;
-  if (a <= 1) ang = lerp(.6, -2.4, Math.pow(a, 1.6));      // arm goes back/up
-  else ang = lerp(-2.4, 1.3, Math.min(1, (a-1)*1.6));        // whips forward/down
-  const sx = cx + s*.18, sy = top + s*.28;
-  ctx.strokeStyle = t.color; ctx.lineWidth = s*.11;
-  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + Math.cos(ang)*s*.42, sy + Math.sin(ang)*s*.42); ctx.stroke();
-  // glove arm
-  ctx.beginPath(); ctx.moveTo(cx - s*.18, sy); ctx.lineTo(cx - s*.3, sy + s*.2); ctx.stroke();
-  ctx.fillStyle = "#6b4a2f"; ctx.beginPath(); ctx.arc(cx - s*.3, sy + s*.22, s*.09, 0, Math.PI*2); ctx.fill();
-  // head + cap
-  ctx.fillStyle = "#b9835c"; ctx.beginPath(); ctx.arc(cx, top + s*.08, s*.12, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = t.color; ctx.beginPath(); ctx.arc(cx, top + s*.04, s*.125, Math.PI, 0); ctx.fill();
+  const t = S ? S.rival : TEAMS[1], k = kitFor(t, 3), h = G.ph;
+  const J = {}, Lp = pitcherPose(now);
+  for (const key in Lp) J[key] = [G.cx + Lp[key][0]*h, G.moundY - Lp[key][1]*h];
+  ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.beginPath(); ctx.ellipse(G.cx + h*.05, G.moundY + 1, h*.2, h*.035, 0, 0, Math.PI*2); ctx.fill();
+  drawLeg(J.hipA, J.kneeA, J.footA, h, k, false, 0);
+  drawLeg(J.hipB, J.kneeB, J.footB, h, k, false, 0);
+  // torso (trapecio hombros → cadera)
+  ctx.fillStyle = k.jersey; ctx.beginPath();
+  ctx.moveTo(J.shA[0] - h*.02, J.shA[1]); ctx.lineTo(J.shB[0] + h*.02, J.shB[1]);
+  ctx.lineTo(J.hipB[0] + h*.02, J.hipB[1]); ctx.lineTo(J.hipA[0] - h*.02, J.hipA[1]); ctx.closePath(); ctx.fill();
+  taper(J.shA, J.shB, h*.07, h*.07, k.jersey);
+  taper(J.hipA, J.hipB, h*.035, h*.035, "#1d1d1d");                       // correa
+  ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = "bold " + Math.round(h*.09) + "px " + "'Bebas Neue', Impact, sans-serif";
+  ctx.textAlign = "center"; ctx.fillText(t.id[0], (J.shA[0] + J.shB[0] + J.hipA[0] + J.hipB[0])/4, (J.shA[1] + J.hipA[1])/2 + h*.03);
+  drawHead(J.neck, J.head, h, k, 0, false);
+  drawArm(J.shB, J.elB, J.handB, h, k, false);
+  circle(J.handB, h*.05, "#6b4a2f");                                       // guante
+  drawArm(J.shA, J.elA, J.handA, h, k, false);
+  if (phase === "windup") circle(J.handA, h*.022, "#fff");                 // la bola en la mano
 }
 
 function drawZone(now){
@@ -646,32 +818,41 @@ function drawZone(now){
   ctx.restore();
 }
 
+// IK de dos huesos: codo dado hombro y mano
+function ik(s, t, l1, l2, dir){
+  const dx = t[0]-s[0], dy = t[1]-s[1], d = Math.min(Math.hypot(dx, dy), l1 + l2 - .01);
+  const a = Math.atan2(dy, dx), c = clamp((l1*l1 + d*d - l2*l2)/(2*l1*d), -1, 1), e = a + dir*Math.acos(c);
+  return [[s[0] + Math.cos(e)*l1, s[1] + Math.sin(e)*l1], [s[0] + Math.cos(a)*d, s[1] + Math.sin(a)*d]];
+}
 function drawBatter(now){
-  const t = myTeam || TEAMS[0];
-  const {zx, zy, zw, zh, plateY} = G;
-  const bx = zx - zw*.55, s = zh*1.3;
-  const top = plateY - s;
-  // body
-  ctx.fillStyle = t.color;
-  ctx.beginPath(); ctx.roundRect(bx - s*.14, top + s*.22, s*.28, s*.42, s*.1); ctx.fill();
-  ctx.strokeStyle = "#dfe6ef"; ctx.lineWidth = s*.08; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(bx - s*.07, top + s*.62); ctx.lineTo(bx - s*.12, plateY);
-  ctx.moveTo(bx + s*.07, top + s*.62); ctx.lineTo(bx + s*.14, plateY); ctx.stroke();
-  // helmet
-  ctx.fillStyle = t.color; ctx.beginPath(); ctx.arc(bx, top + s*.13, s*.11, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = "rgba(255,255,255,.15)"; ctx.beginPath(); ctx.arc(bx - s*.03, top + s*.1, s*.04, 0, Math.PI*2); ctx.fill();
-  // bat
-  const hx = bx + s*.15, hy = top + s*.3;
-  let ang = -2.1;                                // resting, up and back
+  const t = myTeam || TEAMS[0], k = kitFor(t, 1), h = G.bh;
+  const x = G.zx - h*.32, y = G.plateY;
+  let sw = 0, ang = -2.1;
   if (swingAt > 0){
-    const k = clamp((now - swingAt)/170, 0, 1);
-    ang = lerp(-2.1, 1.0, 1 - Math.pow(1-k, 2.2));
+    const kk = clamp((now - swingAt)/170, 0, 1);
+    sw = 1 - Math.pow(1 - kk, 2.2);
+    ang = lerp(-2.1, 1.0, sw);
     if (now - swingAt > 700) swingAt = -1;
   }
-  const L = zw*1.15;
-  ctx.strokeStyle = "#d8b48a"; ctx.lineWidth = Math.max(5, zw*.07);
-  ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + Math.cos(ang)*L, hy + Math.sin(ang)*L*.55); ctx.stroke();
-  ctx.fillStyle = "#1b1b1b"; ctx.beginPath(); ctx.arc(hx, hy, Math.max(3, zw*.04), 0, Math.PI*2); ctx.fill();
+  // postura: rodillas flexionadas; al hacer swing da el paso y gira
+  const q = { lean: lerp(.24, .12, sw), tF: lerp(.3, .55, sw), bF: lerp(.45, .15, sw),
+              tB: lerp(-.32, -.38, sw), bB: lerp(.45, .85, sw) };
+  const J = toScreen(sidePose(q), x, y, h, 1);
+  // manos: atrás a la altura del hombro → al frente en el contacto → arriba al terminar
+  const hipS = J.hip;
+  const rest = [hipS[0] - h*.04, hipS[1] - h*.33], hit = [hipS[0] + h*.2, hipS[1] - h*.15], fin = [hipS[0] + h*.1, hipS[1] - h*.34];
+  const hand = sw < .5 ? mix(rest, hit, sw*2) : mix(hit, fin, (sw - .5)*2);
+  const L = G.zw*1.15;
+  const tip = [hand[0] + Math.cos(ang)*L, hand[1] + Math.sin(ang)*L*.55];
+  const hand2 = mix(hand, tip, .07);
+  const [elB, hB] = ik(J.sh, hand2, h*.16, h*.15, 1);
+  const [elF, hF] = ik(J.sh, hand, h*.16, h*.15, -1);
+  ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.beginPath(); ctx.ellipse(x, y + 2, h*.2, h*.035, 0, 0, Math.PI*2); ctx.fill();
+  drawArm(J.sh, elB, hB, h, k, true);
+  drawSide(J, h, k, 1, true);
+  taper(hand, tip, Math.max(4, G.zw*.045), Math.max(7, G.zw*.085), "#d8b48a");   // bate
+  circle(hand, Math.max(3, G.zw*.035), "#1b1b1b");
+  drawArm(J.sh, elF, hF, h, k, false);
 }
 
 function drawBall(x, y, r, shadowY){
@@ -699,7 +880,12 @@ function frame(now){
   // pitch reached catcher
   if (phase === "pitch" && P && !P.done && (now - P.release)/P.dur > 1.12) takePitch();
 
-  drawPitcher(now);
+  // corredores + pitcher ordenados por profundidad
+  const dt = Math.min(50, now - (frame.last || now)); frame.last = now;
+  updateRunners(dt);
+  const chars = runners.map(e => ({ y: runnerPos(e.f)[1], draw: () => drawRunner(e) }));
+  chars.push({ y: G.moundY, draw: () => drawPitcher(now) });
+  chars.sort((a, b) => a.y - b.y).forEach(c => c.draw());
 
   // ball in flight after contact (drawn behind batter when far)
   if (F){
@@ -712,7 +898,7 @@ function frame(now){
   }
 
   drawZone(now);
-  drawBatter(now);
+  if (!batterAway) drawBatter(now);
 
   // pitched ball (not hit): in flight, then briefly marks where it crossed the plate
   if (P && P.release && (!P.swung || P.whiff)){
@@ -770,7 +956,7 @@ if (!CanvasRenderingContext2D.prototype.roundRect){
 
 resize(); buildMenu(); requestAnimationFrame(frame);
 // test hook
-window.__jonron = { get S(){ return S; }, get P(){ return P; }, get phase(){ return phase; }, swing: () => onTap() };
+window.__jonron = { get S(){ return S; }, get P(){ return P; }, get phase(){ return phase; }, get runners(){ return runners; }, swing: () => onTap() };
 })();
 </script>
 </body>
