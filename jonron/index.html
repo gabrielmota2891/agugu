@@ -183,7 +183,7 @@ const PITCHES = [
   {name:"Cambio", mph:[81,87], w:2, bx:.25, by:.45},
 ];
 // Timing windows (ms from perfect contact)
-const WIN = {hr:30, xbh:62, single:105, foul:160};
+const WIN = {hr:20, xbh:60, single:105, foul:160};
 const INNINGS = 3;
 
 /* ================= UTIL ================= */
@@ -367,8 +367,15 @@ function swing(now){
 
   let tier = ad <= WIN.hr ? 4 : ad <= WIN.xbh ? (Math.random() < .28 ? 3 : 2) : ad <= WIN.single ? 1 : 0;
   if (!P.inZone) tier = Math.max(0, tier - 1);
+  // Jonrón: además del timing perfecto, depende de dónde venga la bola y de la entrada
+  if (tier === 4){
+    const dx = (P.tx - (G.zx + G.zw/2))/(G.zw/2), dy = (P.ty - (G.zy + G.zh/2))/(G.zh/2);
+    const edge = clamp(Math.hypot(dx, dy)/1.2, 0, 1);            // 0 = por el medio, 1 = en la esquina
+    const pHR = clamp(.55 - .35*edge - .04*Math.min(S.inning - 1, 4), .12, .55);
+    if (Math.random() >= pHR){ P.wall = true; tier = Math.random() < .65 ? 2 : 3; }
+  }
   let out = false;
-  const outOdds = [0, P.inZone ? .5 : .7, P.inZone ? .25 : .45, .08, 0][tier];
+  const outOdds = P.wall ? .45 : [0, P.inZone ? .5 : .7, P.inZone ? .25 : .45, .08, 0][tier];
   if (Math.random() < outOdds) out = true;
   if (tier === 0 && Math.random() < .15) out = "pop";   // foul pop-up caught
 
@@ -382,16 +389,16 @@ function swing(now){
     kind = "foul"; x1 = d < 0 ? -40 : W+40; y1 = H*rnd(.3,.5); arc = H*.22; dur = 800;
   } else if (out){
     kind = tier === 1 ? "ground" : "fly";
-    const deep = tier === 3;
-    x1 = cx + spray*W*(tier===1 ? .2 : .3); y1 = tier===1 ? baseY + 6 : wallY + (deep ? 14 : 34);
-    arc = tier===1 ? H*.015 : H*.3; dur = tier===1 ? 600 : 1050;
+    const deep = tier === 3 || P.wall;
+    x1 = cx + spray*W*(tier===1 ? .2 : .3); y1 = tier===1 ? baseY + 6 : wallY + (P.wall ? 6 : deep ? 14 : 34);
+    arc = tier===1 ? H*.015 : P.wall ? H*.36 : H*.3; dur = tier===1 ? 600 : P.wall ? 1250 : 1050;
   } else if (tier === 4){
     kind = "hr"; x1 = cx + spray*W*.4; y1 = wallY - H*.08; arc = H*.42; dur = 1350;
   } else {
     kind = ["", "1b", "2b", "3b"][tier];
     const depth = {1: baseY - H*.04, 2: wallY + H*.06, 3: wallY + H*.025}[tier];
-    x1 = cx + spray*W*(tier===1 ? .3 : .42); y1 = depth;
-    arc = tier===1 ? H*.05 : H*.22; dur = tier===1 ? 700 : 1000;
+    x1 = cx + spray*W*(tier===1 ? .3 : .42); y1 = P.wall ? wallY + H*.012 : depth;
+    arc = tier===1 ? H*.05 : P.wall ? H*.34 : H*.22; dur = tier===1 ? 700 : P.wall ? 1200 : 1000;
   }
   F = { x0:b.x, y0:b.y, x1, y1, arc, dur, start:now, r0:b.r, kind };
   const nb = {"1b":1,"2b":2,"3b":3,"hr":4}[kind];
@@ -438,6 +445,7 @@ function landFlight(){
     runners.forEach(e => { if (e.doomed) e.fade = true; });
     banner("OUT", k === "ground" ? pick(["Rolata al campo corto","Rolata a segunda","Rolata a tercera"])
                 : k === "pop" ? "Foul atrapado"
+                : P.wall ? "¡Atrapada en la pista de advertencia!"
                 : pick(["Elevado al center","Atrapada en la pista","Elevado al left","Línea al right"]), "var(--bad)");
     return out();
   }
@@ -445,7 +453,7 @@ function landFlight(){
   const runs = advance(n);
   S.hits++; if (n === 4) S.hr++;
   const title = ["","¡SENCILLO!","¡DOBLE!","¡TRIPLE!","¡JONRÓN!"][n];
-  let sub = n === 4 ? pick(["¡Pa' la calle!","¡Se fue, se fue, se fue!","¡Despídela con un beso!"]) : "";
+  let sub = P.wall ? "¡Pegó en la pared!" : n === 4 ? pick(["¡Pa' la calle!","¡Se fue, se fue, se fue!","¡Despídela con un beso!"]) : "";
   if (runs) sub = (sub ? sub + " · " : "") + (runs === 1 ? "1 carrera" : runs + " carreras");
   if (n === 4 && runs === 4) sub = "¡GRAND SLAM!";
   banner(title, sub, n === 4 ? "var(--accent)" : "var(--text)");
