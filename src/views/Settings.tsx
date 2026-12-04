@@ -1,40 +1,65 @@
 import { useEffect, useState } from 'react';
 import type { Data } from '../App';
 import * as db from '../db';
-import { download } from '../image';
+import { download, slug } from '../image';
 import { today } from '../age';
+import { ask, notify } from '../dialogs';
 import PhotoPicker from './PhotoPicker';
+
+const LAST = 'agugu-last-backup';
+const readLast = () => { try { return localStorage.getItem(LAST); } catch { return null; } };
 
 export default function Settings({ data, reload }: { data: Data; reload: () => void }) {
   const [baby, setBaby] = useState(data.baby);
+  const [where, setWhere] = useState<'local' | 'claude'>();
   const [usage, setUsage] = useState<string>();
-  const [msg, setMsg] = useState<string>();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [last, setLast] = useState(readLast());
 
   useEffect(() => {
-    navigator.storage?.estimate?.().then((e) => e.usage != null && setUsage(`${(e.usage / 1024 / 1024).toFixed(1)} MB`));
-  }, [data]);
+    db.storageName().then(setWhere);
+    navigator.storage?.estimate?.().then((e) => e.usage != null && setUsage(`${(e.usage / 1024 / 1024).toFixed(1)} MB`)).catch(() => {});
+  }, []);
 
   async function exportBackup() {
-    const b = await db.exportAll();
-    download(`agugu-${data.baby.name.toLowerCase().replace(/\s+/g, '-')}-${today()}.json`, JSON.stringify(b));
-    localStorage.setItem('agugu-last-backup', today());
-    setMsg('Copia descargada. Guárdala en tu nube o envíala a la otra persona.');
-  }
-
-  async function importBackup(file: File, merge: boolean) {
+    setBusy('Preparando la copia…');
     try {
-      const parsed = JSON.parse(await file.text());
-      if (!db.validateBackup(parsed)) throw new Error();
-      if (!merge && !confirm('Esto reemplazará todo lo que hay ahora en este dispositivo. ¿Seguir?')) return;
-      await db.importAll(parsed, merge);
-      setMsg(merge ? 'Copias combinadas.' : 'Copia restaurada.');
-      reload();
+      const b = await db.exportAll();
+      const ok = await download(`agugu-${slug(data.baby.name)}-${today()}.json`, JSON.stringify(b));
+      if (ok) {
+        try { localStorage.setItem(LAST, today()); } catch {}
+        setLast(today());
+        notify('Copia guardada. Ponla a salvo en tu nube o envíasela a la otra persona.');
+      } else notify('No se guardó la copia.');
     } catch {
-      alert('Ese archivo no es una copia válida de agugu.');
+      notify('No se pudo preparar la copia.');
+    } finally {
+      setBusy(null);
     }
   }
 
-  const last = localStorage.getItem('agugu-last-backup');
+  async function importBackup(file: File, merge: boolean) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(await file.text());
+    } catch {}
+    if (!db.validateBackup(parsed)) return notify('Ese archivo no es una copia válida de agugu.');
+    if (!merge && !(await ask('Esto reemplazará todo el álbum actual por el de la copia. ¿Seguir?', { ok: 'Reemplazar', danger: true }))) return;
+    setBusy('Importando…');
+    try {
+      await db.importAll(parsed, merge, (d, t) => setBusy(`Importando… ${d} de ${t}`));
+      notify(merge ? 'Copias combinadas.' : 'Copia restaurada.');
+      reload();
+    } catch {
+      notify('La importación se cortó. Puedes repetirla: no se duplicará nada.');
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const fileInput = (merge: boolean) => (
+    <input type="file" accept="application/json,.json" hidden disabled={!!busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importBackup(f, merge); }} />
+  );
 
   return (
     <section>
@@ -42,9 +67,13 @@ export default function Settings({ data, reload }: { data: Data; reload: () => v
         className="card"
         onSubmit={async (e) => {
           e.preventDefault();
-          await db.put('baby', { ...baby, name: baby.name.trim() });
-          setMsg('Datos guardados.');
-          reload();
+          try {
+            await db.put('baby', { ...baby, name: baby.name.trim() });
+            notify('Datos guardados.');
+            reload();
+          } catch {
+            notify('No se pudo guardar.');
+          }
         }}
       >
         <h2>Bebé</h2>
@@ -59,29 +88,29 @@ export default function Settings({ data, reload }: { data: Data; reload: () => v
 
       <div className="card">
         <h2>Tus datos son tuyos</h2>
-        <p>Todo se guarda solo en este dispositivo{usage && ` (ocupa ${usage})`}. No hay cuenta, ni servidor, ni suscripción que pueda bloquear tus recuerdos.</p>
-        <p className={last ? 'muted small' : 'warn small'}>{last ? `Última copia: ${last}` : 'Aún no has hecho ninguna copia. Si pierdes el móvil, perderías el álbum.'}</p>
-        <button className="btn" onClick={exportBackup}>⬇️ Descargar copia completa</button>
+        {where === 'claude' ? (
+          <p>El álbum se guarda en tu cuenta de Claude, así que lo verás igual en el móvil y en el ordenador. No hay suscripción que pueda bloquearlo, y puedes descargar una copia completa cuando quieras.</p>
+        ) : (
+          <p>Todo se guarda solo en este dispositivo{usage && ` (ocupa ${usage})`}. No hay cuenta, ni servidor, ni suscripción que pueda bloquear tus recuerdos.</p>
+        )}
+        <p className={last ? 'muted small' : 'warn small'}>{last ? `Última copia: ${last}` : 'Aún no has descargado ninguna copia. Es buena idea tener una guardada aparte.'}</p>
+        <button className="btn" onClick={exportBackup} disabled={!!busy}>⬇️ Descargar copia completa</button>
 
         <h3>Restaurar o combinar</h3>
-        <p className="muted small"><strong>Combinar</strong> sirve para que mamá y papá (o abuelos) junten lo que han escrito cada uno en su móvil: ambos son administradores por igual.</p>
+        <p className="muted small"><strong>Combinar</strong> junta en este álbum lo que hay en otra copia de agugu (por ejemplo, lo que escribió la otra persona en su móvil) sin borrar nada.</p>
         <div className="row wrap">
-          <label className="btn secondary">
-            🔀 Combinar una copia
-            <input type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importBackup(f, true); }} />
-          </label>
-          <label className="btn secondary">
-            ♻️ Restaurar (reemplazar)
-            <input type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importBackup(f, false); }} />
-          </label>
+          <label className="btn secondary">🔀 Combinar una copia{fileInput(true)}</label>
+          <label className="btn secondary">♻️ Restaurar (reemplazar){fileInput(false)}</label>
         </div>
-        {msg && <p className="ok small">{msg}</p>}
+        {busy && <p className="muted small">{busy}</p>}
       </div>
 
-      <div className="card">
-        <h2>Instalar en el móvil</h2>
-        <p className="muted small">En iPhone: Compartir → «Añadir a pantalla de inicio». En Android: menú ⋮ → «Instalar app». Funciona sin conexión.</p>
-      </div>
+      {where === 'local' && (
+        <div className="card">
+          <h2>Instalar en el móvil</h2>
+          <p className="muted small">En iPhone: Compartir → «Añadir a pantalla de inicio». En Android: menú ⋮ → «Instalar app». Funciona sin conexión.</p>
+        </div>
+      )}
     </section>
   );
 }

@@ -8,6 +8,7 @@ import Milestones from './views/Milestones';
 import GrowthView from './views/GrowthView';
 import Book from './views/Book';
 import Settings from './views/Settings';
+import { DialogHost } from './dialogs';
 
 export interface Data {
   baby: Baby;
@@ -29,23 +30,41 @@ export default function App() {
   const [data, setData] = useState<Data | null | undefined>(undefined);
   const [tab, setTab] = useState<Tab>('album');
 
+  const [error, setError] = useState(false);
+
   const reload = useCallback(async () => {
-    const baby = await db.getBaby();
-    if (!baby) return setData(null);
-    setData({
-      baby,
-      memories: await db.getAll<Memory>('memories'),
-      milestones: await db.getAll<Milestone>('milestones'),
-      growth: await db.getAll<Growth>('growth'),
-    });
+    try {
+      const baby = await db.getBaby();
+      if (!baby) return setData(null);
+      const [memories, milestones, growth] = await Promise.all([
+        db.getAll<Memory>('memories'),
+        db.getAll<Milestone>('milestones'),
+        db.getAll<Growth>('growth'),
+      ]);
+      setData({ baby, memories, milestones, growth });
+      setError(false);
+    } catch {
+      setError(true);
+    }
   }, []);
 
   useEffect(() => {
     reload();
+    let off = () => {};
+    let alive = true;
+    db.subscribe(reload).then((o) => (alive ? (off = o) : o()));
+    return () => { alive = false; off(); };
   }, [reload]);
 
+  if (error && !data)
+    return (
+      <div className="loading">
+        <p>No se pudo abrir el álbum.</p>
+        <button className="btn" onClick={() => { setError(false); reload(); }}>Reintentar</button>
+      </div>
+    );
   if (data === undefined) return <div className="loading">Cargando…</div>;
-  if (data === null) return <Onboarding onDone={reload} />;
+  if (data === null) return <><Onboarding onDone={reload} /><DialogHost /></>;
 
   return (
     <div className="app">
@@ -71,6 +90,7 @@ export default function App() {
           </button>
         ))}
       </nav>
+      <DialogHost />
     </div>
   );
 }

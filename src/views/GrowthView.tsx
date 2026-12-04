@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Data } from '../App';
 import type { Growth } from '../types';
 import * as db from '../db';
+import { ask } from '../dialogs';
 import { ageLabel, formatDate, parseDate, today } from '../age';
 
 const fmt = (n: number) => n.toLocaleString('es', { maximumFractionDigits: 2 });
@@ -75,7 +76,7 @@ export default function GrowthView({ data, reload }: { data: Data; reload: () =>
                 <td>{r.weightKg != null ? `${fmt(r.weightKg)} kg` : '—'}</td>
                 <td>{r.heightCm != null ? `${fmt(r.heightCm)} cm` : '—'}</td>
                 <td>{r.headCm != null ? `${fmt(r.headCm)} cm` : '—'}</td>
-                <td><button className="link" aria-label="Borrar medida" onClick={async () => { if (confirm('¿Borrar esta medida?')) { await db.del('growth', r.id); reload(); } }}>✕</button></td>
+                <td><button className="link" aria-label="Borrar medida" onClick={async () => { if (await ask('¿Borrar esta medida?', { ok: 'Borrar', danger: true })) { await db.del('growth', r.id); reload(); } }}>✕</button></td>
               </tr>
             ))}
           </tbody>

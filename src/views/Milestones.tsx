@@ -5,6 +5,7 @@ import * as db from '../db';
 import { DEFAULT_MILESTONES } from '../milestones';
 import { ageLabel, formatDate, today } from '../age';
 import PhotoPicker from './PhotoPicker';
+import { ask } from '../dialogs';
 
 export default function Milestones({ data, reload }: { data: Data; reload: () => void }) {
   const [editing, setEditing] = useState<Milestone | null>(null);
@@ -92,7 +93,7 @@ export default function Milestones({ data, reload }: { data: Data; reload: () =>
                 type="button"
                 className="btn danger"
                 onClick={async () => {
-                  if (!confirm('¿Quitar este hito?')) return;
+                  if (!(await ask('¿Quitar este hito?', { ok: 'Quitar', danger: true }))) return;
                   await db.del('milestones', editing.id);
                   setEditing(null);
                   reload();

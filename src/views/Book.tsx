@@ -1,11 +1,16 @@
+import { useState } from 'react';
 import type { Data } from '../App';
-import { ageLabel, chapterKey, chapterLabel, formatDate } from '../age';
+import { ageLabel, chapterKey, chapterLabel, formatDate, today } from '../age';
 import type { Memory, Milestone } from '../types';
+import { buildBookPdf } from '../pdf';
+import { download, slug } from '../image';
+import { notify } from '../dialogs';
 
 type Entry = { kind: 'memory'; date: string; m: Memory } | { kind: 'milestone'; date: string; m: Milestone };
 
-/** Libro listo para imprimir o guardar como PDF desde el navegador. Gratis y sin límite de páginas. */
+/** El álbum como libro: vista previa en pantalla y PDF descargable. Gratis y sin límite de páginas. */
 export default function Book({ data }: { data: Data }) {
+  const [progress, setProgress] = useState<number | null>(null);
   const birth = data.baby.birthDate;
   const entries: Entry[] = [
     ...data.memories.map((m) => ({ kind: 'memory' as const, date: m.date, m })),
@@ -19,11 +24,27 @@ export default function Book({ data }: { data: Data }) {
     chapters.get(k)!.items.push(e);
   }
 
+  async function makePdf() {
+    setProgress(0);
+    try {
+      const blob = await buildBookPdf(data, setProgress);
+      const ok = await download(`libro-${slug(data.baby.name)}-${today()}.pdf`, blob, 'application/pdf');
+      if (ok) notify('Libro en PDF guardado.');
+    } catch {
+      notify('No se pudo crear el PDF. Vuelve a intentarlo.');
+    } finally {
+      setProgress(null);
+    }
+  }
+
   return (
     <section className="book">
       <div className="no-print card">
-        <p>Tu álbum como libro. Pulsa el botón y elige <strong>«Guardar como PDF»</strong> para tenerlo en un archivo, o imprímelo directamente. Sin pagar nada.</p>
-        <button className="btn" onClick={() => window.print()} disabled={!entries.length}>🖨️ Imprimir / Guardar PDF</button>
+        <p>Tu álbum convertido en libro. Descárgalo en <strong>PDF</strong> para guardarlo, enviarlo a la familia o llevarlo a imprimir. Sin pagar nada y sin límite de páginas.</p>
+        <button className="btn" onClick={makePdf} disabled={!entries.length || progress !== null}>
+          {progress === null ? '📄 Descargar libro en PDF' : `Creando libro… ${Math.round(progress * 100)}%`}
+        </button>
+        {!entries.length && <p className="muted small">Añade algún recuerdo o hito para crear el libro.</p>}
       </div>
 
       <div className="page cover">

@@ -3,6 +3,7 @@ import * as db from '../db';
 import type { Baby, Memory } from '../types';
 import { ageLabel, diffYMD, parseDate, today } from '../age';
 import PhotoPicker from './PhotoPicker';
+import { ask, notify } from '../dialogs';
 
 const DRAFT_KEY = 'agugu-draft';
 const AUTHOR_KEY = 'agugu-author';
@@ -52,21 +53,27 @@ export default function MemoryEditor({ memory, baby, onClose, onSaved }: { memor
 
   async function save() {
     setSaving(true);
-    await db.put('memories', { ...m, title: m.title.trim(), text: m.text.trim(), author: m.author?.trim() || undefined });
+    try {
+      await db.put('memories', { ...m, title: m.title.trim(), text: m.text.trim(), author: m.author?.trim() || undefined });
+    } catch {
+      setSaving(false);
+      notify('No se pudo guardar. Revisa la conexión y vuelve a intentarlo.');
+      return;
+    }
     if (m.author) localStorage.setItem(AUTHOR_KEY, m.author.trim());
     if (!memory) localStorage.removeItem(DRAFT_KEY);
     onSaved();
   }
 
   async function remove() {
-    if (!memory || !confirm('¿Borrar este recuerdo? No se puede deshacer.')) return;
+    if (!memory || !(await ask('¿Borrar este recuerdo? No se puede deshacer.', { ok: 'Borrar', danger: true }))) return;
     await db.del('memories', memory.id);
     onSaved();
   }
 
-  function discard() {
+  async function discard() {
     if (!memory) {
-      if (!empty && !confirm('¿Descartar este borrador?')) return;
+      if (!empty && !(await ask('¿Descartar este borrador?', { ok: 'Descartar', danger: true }))) return;
       localStorage.removeItem(DRAFT_KEY);
     }
     onClose();
@@ -78,7 +85,7 @@ export default function MemoryEditor({ memory, baby, onClose, onSaved }: { memor
         <div className="sheet-head">
           <button className="link" onClick={memory ? onClose : discard}>{memory ? 'Cerrar' : 'Descartar'}</button>
           <strong>{memory ? 'Editar recuerdo' : 'Nuevo recuerdo'}</strong>
-          <button className="link strong" disabled={empty || saving} onClick={save}>Guardar</button>
+          <button className="link strong" disabled={empty || saving} onClick={save}>{saving ? 'Guardando…' : 'Guardar'}</button>
         </div>
         {!memory && <p className="muted small">Se guarda un borrador automáticamente.</p>}
 

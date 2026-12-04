@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { compressImage } from '../image';
+import { notify } from '../dialogs';
 
 export default function PhotoPicker({ onAdd, multiple = true, label = '📷 Añadir fotos' }: { onAdd: (urls: string[]) => void; multiple?: boolean; label?: string }) {
   const [busy, setBusy] = useState(false);
@@ -19,7 +20,7 @@ export default function PhotoPicker({ onAdd, multiple = true, label = '📷 Aña
           try {
             onAdd(await Promise.all(files.map((f) => compressImage(f))));
           } catch {
-            alert('No se pudo leer alguna foto.');
+            notify('No se pudo leer alguna foto. Prueba con otra.');
           } finally {
             setBusy(false);
           }

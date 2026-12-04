@@ -9,8 +9,10 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>
 );
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+import { inClaude } from './platform';
+
+if (!inClaude) {
+  if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  // Pide al navegador que no borre los datos si falta espacio.
+  navigator.storage?.persist?.().catch(() => {});
 }
-// Pide al navegador que no borre los datos si falta espacio.
-navigator.storage?.persist?.().catch(() => {});
