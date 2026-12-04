@@ -41,3 +41,7 @@ Stack: React + TypeScript + Vite. Los datos se guardan en IndexedDB y no hay bac
 - Recordatorio mensual para hacer la copia de seguridad.
 - Vídeos cortos y notas de voz.
 - Plantillas de libro y portada personalizables.
+
+## Publicación
+
+La app se publica con GitHub Pages desde la carpeta `docs/`. Para actualizarla, ejecuta `npm run build:pages` y sube los cambios.
