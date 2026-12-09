@@ -1,0 +1,20 @@
+{
+  "song": "QUE TARDE",
+  "artist": "DAVIITO",
+  "lines": [
+    "Mucho te esperé,",
+    "mucho te necesité,",
+    "cuando más quería tus besos,",
+    "tú no estabas, ¿qué iba a hacer?",
+    "Y ahora que otra me quiere,",
+    "ahora me quieres querer.",
+    "Ella le dio vida a eso",
+    "que tú dejaste perder.",
+    "Ahora sí, ahora sí,",
+    "ahora tienes miedo de perderme.",
+    "Cuando me tenías pa’ ti,",
+    "se te olvidaba quererme."
+  ],
+  "highlight": ["MUCHO TE ESPERÉ", "MUCHO TE NECESITÉ", "AHORA SÍ", "PERDERME", "QUERERME", "QUE TARDE"],
+  "placementBars": [[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[7,1],[8,1],[9,1],[10,0.5],[10.5,0.5]]
+}

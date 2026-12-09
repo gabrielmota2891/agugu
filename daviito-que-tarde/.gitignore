@@ -1,0 +1,7 @@
+node_modules/
+out/stills/
+out/review/
+out/render.log
+.remotion/
+__pycache__/
+*.pyc

@@ -1,0 +1,58 @@
+{
+ "scene": "s04_arrepentimiento",
+ "width": 1296,
+ "height": 2304,
+ "bg": "images/scenes/s04_arrepentimiento/bg.jpg",
+ "full": "images/scenes/s04_arrepentimiento/full.jpg",
+ "bgDepth": 0.25,
+ "layers": [
+  {
+   "name": "man",
+   "file": "images/scenes/s04_arrepentimiento/man.png",
+   "x": 26,
+   "y": 51,
+   "w": 557,
+   "h": 1414,
+   "depth": 0.5,
+   "mesh": false,
+   "coverage": 0.186
+  },
+  {
+   "name": "woman",
+   "file": "images/scenes/s04_arrepentimiento/woman.png",
+   "x": 255,
+   "y": 272,
+   "w": 1041,
+   "h": 2032,
+   "depth": 1.0,
+   "mesh": false,
+   "coverage": 0.53
+  }
+ ],
+ "fx": {
+  "phone": [
+   1060.5,
+   1639.8
+  ],
+  "tears": [
+   [
+    902.1,
+    1143.7
+   ],
+   [
+    1132.1,
+    1146.5
+   ]
+  ],
+  "lamp": [
+   27.5,
+   854.4
+  ],
+  "city": [
+   523.4,
+   165.4,
+   881.4,
+   716.6
+  ]
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "scene": "s03_nueva_ilusion",
+ "width": 1296,
+ "height": 2304,
+ "bg": "images/scenes/s03_nueva_ilusion/bg.jpg",
+ "full": "images/scenes/s03_nueva_ilusion/full.jpg",
+ "bgDepth": 0.25,
+ "layers": [
+  {
+   "name": "couple",
+   "file": "images/scenes/s03_nueva_ilusion/couple.png",
+   "x": 0,
+   "y": 553,
+   "w": 1296,
+   "h": 1190,
+   "depth": 0.9,
+   "mesh": false,
+   "coverage": 0.373
+  },
+  {
+   "name": "table",
+   "file": "images/scenes/s03_nueva_ilusion/table.png",
+   "x": 0,
+   "y": 1589,
+   "w": 1296,
+   "h": 715,
+   "depth": 1.15,
+   "mesh": false,
+   "coverage": 0.307
+  },
+  {
+   "name": "foliage",
+   "file": "images/scenes/s03_nueva_ilusion/foliage.png",
+   "x": 0,
+   "y": 0,
+   "w": 1296,
+   "h": 777,
+   "depth": 1.4,
+   "mesh": true,
+   "coverage": 0.211
+  }
+ ],
+ "fx": {
+  "heart": [
+   268.6,
+   1405.6
+  ],
+  "steam": [
+   [
+    619.8,
+    1612.2
+   ],
+   [
+    1074.3,
+    1626.0
+   ]
+  ],
+  "sun": [
+   1195.5,
+   551.2
+  ]
+ }
+}

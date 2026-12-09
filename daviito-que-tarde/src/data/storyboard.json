@@ -1,0 +1,317 @@
+{
+  "project": "DAVIITO — QUE TARDE (motion comic musical, 30 s promo)",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "durationInFrames": 900,
+    "codec": "h264",
+    "audioCodec": "aac"
+  },
+  "palette": {
+    "red": "#FF172B",
+    "cream": "#FFF4E4",
+    "black": "#101015",
+    "orange": "#FF9345",
+    "navy": "#182B49"
+  },
+  "brand": {
+    "logo": "images/logos/daviito_logo.png",
+    "title": "QUE TARDE",
+    "artist": "DAVIITO"
+  },
+  "audio": {
+    "file": "audio/track.wav",
+    "analysis": "src/data/audio-analysis.json",
+    "lyrics": "lyrics-timestamps.json",
+    "source": "assets/audio/que_tarde_master.mp3",
+    "window": {
+      "start": 140.7,
+      "duration": 30,
+      "selection": "auto: highest-energy repeated section (chorus) — confirm/adjust with scripts/analyze_audio.py --start"
+    }
+  },
+  "transitionFrames": 10,
+  "scenes": [
+    {
+      "id": "S01",
+      "title": "LA ESPERA",
+      "start": 0,
+      "end": 161,
+      "timecode": "00.00s–05.37s (cuts snapped to downbeats)",
+      "lyrics": [
+        0,
+        1
+      ],
+      "transitionIn": "none",
+      "camera": "slow push-in 1.0→1.42 towards his face, focus plane 0.8",
+      "layers": [
+        {
+          "depth": 0.12,
+          "name": "night window, moon, Barcelona skyline with flickering lights"
+        },
+        {
+          "depth": 0.3,
+          "name": "door with warm hallway light, mesh-deformed curtains"
+        },
+        {
+          "depth": 0.45,
+          "name": "the ex walking away (cut-out from the official storyboard panel 1)"
+        },
+        {
+          "depth": 0.45,
+          "name": "partner walking away (translate + scale + fade through the door)"
+        },
+        {
+          "depth": 0.8,
+          "name": "DAVIITO seated: breathing, blinking, eye line, hair secondary motion, earring swing"
+        },
+        {
+          "depth": 1.15,
+          "name": "dinner for two: noise-driven candle flames, travelling glass highlights, petals"
+        },
+        {
+          "depth": 1.7,
+          "name": "out-of-focus falling petals"
+        }
+      ],
+      "sync": [
+        "candle glow + glass sparkle on kick",
+        "cut on downbeat 2 (5.0 s)"
+      ],
+      "image": "assets/images/scenes/s01_la_espera.png",
+      "layersManifest": "public/images/scenes/s01_la_espera/manifest.json",
+      "nominal": [
+        0,
+        150
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "EL AMOR ROTO",
+      "start": 161,
+      "end": 308,
+      "timecode": "05.37s–10.27s (cuts snapped to downbeats)",
+      "lyrics": [
+        2,
+        3
+      ],
+      "transitionIn": "slash",
+      "camera": "top-down, slow counter-rotation −4°→3° with zoom-out 1.18→1.0",
+      "layers": [
+        {
+          "depth": 0.3,
+          "name": "wooden floor"
+        },
+        {
+          "depth": 0.6,
+          "name": "bed, pillows"
+        },
+        {
+          "depth": 0.75,
+          "name": "couple back to back + blanket with out-of-phase breathing"
+        },
+        {
+          "depth": 0.75,
+          "name": "moonlight patch with animated curtain shadows (mask)"
+        },
+        {
+          "depth": 1.35,
+          "name": "floating red heart: cracks grow 0→1, luminous particles leak"
+        },
+        {
+          "depth": 1.6,
+          "name": "moonlit dust"
+        }
+      ],
+      "sync": [
+        "heart pulse + glow on every kick",
+        "drop at 5.0 s (full drums enter)"
+      ],
+      "image": "assets/images/scenes/s02_amor_roto.png",
+      "layersManifest": "public/images/scenes/s02_amor_roto/manifest.json",
+      "nominal": [
+        150,
+        300
+      ]
+    },
+    {
+      "id": "S03",
+      "title": "UNA NUEVA ILUSIÓN",
+      "start": 308,
+      "end": 454,
+      "timecode": "10.27s–15.13s (cuts snapped to downbeats)",
+      "lyrics": [
+        4,
+        5
+      ],
+      "transitionIn": "heart-iris",
+      "camera": "lateral truck −70→70 px (parallax), slight push",
+      "layers": [
+        {
+          "depth": 0.05,
+          "name": "sky: navy → sunset (cold to warm grade)"
+        },
+        {
+          "depth": 0.12,
+          "name": "Sagrada Família / Torre Glòries skyline"
+        },
+        {
+          "depth": 0.35,
+          "name": "Gothic-quarter façades, wrought-iron balconies, café awning"
+        },
+        {
+          "depth": 0.6,
+          "name": "god rays"
+        },
+        {
+          "depth": 1.0,
+          "name": "DAVIITO & new woman in profile, coffee cups with steam, chest heart lighting up"
+        },
+        {
+          "depth": 1.6,
+          "name": "plane-tree leaves, falling leaves (foreground)"
+        }
+      ],
+      "sync": [
+        "chest heart brightens on kicks",
+        "warm grade completes before the break"
+      ],
+      "image": "assets/images/scenes/s03_nueva_ilusion.png",
+      "layersManifest": "public/images/scenes/s03_nueva_ilusion/manifest.json",
+      "nominal": [
+        300,
+        450
+      ]
+    },
+    {
+      "id": "S04",
+      "title": "EL ARREPENTIMIENTO",
+      "start": 454,
+      "end": 601,
+      "timecode": "15.13s–20.03s (cuts snapped to downbeats)",
+      "lyrics": [
+        6,
+        7
+      ],
+      "transitionIn": "glitch-flash",
+      "camera": "rack focus phone (1.9) → her (1.0) → him in the doorway (0.35), handheld tension",
+      "layers": [
+        {
+          "depth": 0.35,
+          "name": "DAVIITO silhouette backlit in the hallway door"
+        },
+        {
+          "depth": 1.0,
+          "name": "partner close-up, phone-lit, tears roll, lips tremble"
+        },
+        {
+          "depth": 1.9,
+          "name": "phone: scrolling chat + photo, screen flicker"
+        }
+      ],
+      "sync": [
+        "breakdown section (half-time) → slower, tenser camera",
+        "phone glow breathes with kicks"
+      ],
+      "image": "assets/images/scenes/s04_arrepentimiento.png",
+      "layersManifest": "public/images/scenes/s04_arrepentimiento/manifest.json",
+      "nominal": [
+        450,
+        600
+      ]
+    },
+    {
+      "id": "S05",
+      "title": "LA MALETA",
+      "start": 601,
+      "end": 748,
+      "timecode": "20.03s–24.93s (cuts snapped to downbeats)",
+      "lyrics": [
+        8,
+        9
+      ],
+      "transitionIn": "panel-slide",
+      "camera": "push-out from the heart, impact shake + punch-in on the lock downbeat",
+      "layers": [
+        {
+          "depth": 0.25,
+          "name": "DAVIITO blurred in the background, window"
+        },
+        {
+          "depth": 0.6,
+          "name": "cold light rays"
+        },
+        {
+          "depth": 1.0,
+          "name": "glass suitcase: sweeping reflections, front panel swings shut (scaleX+skewY hinge), lock flash; cracked heart flies in and pulses inside"
+        },
+        {
+          "depth": 1.5,
+          "name": "dust + red sparks"
+        }
+      ],
+      "sync": [
+        "re-entry after the half-time break",
+        "the source art shows the lid open, so the closing is staged cinematically: acrylic light sweeps, then a lock flash + impact punch-in exactly on the next downbeat",
+        "heart pulse on kicks"
+      ],
+      "image": "assets/images/scenes/s05_la_maleta.png",
+      "layersManifest": "public/images/scenes/s05_la_maleta/manifest.json",
+      "nominal": [
+        600,
+        750
+      ]
+    },
+    {
+      "id": "S06",
+      "title": "UN NUEVO CAMINO",
+      "start": 748,
+      "end": 900,
+      "timecode": "24.93s–30.00s (cuts snapped to downbeats)",
+      "lyrics": [
+        10,
+        11
+      ],
+      "transitionIn": "light-burst",
+      "camera": "follow from behind, zoom-out 1.15→1.0, drift",
+      "layers": [
+        {
+          "depth": 0.02,
+          "name": "sunset sky, sun, sea glints"
+        },
+        {
+          "depth": 0.06,
+          "name": "Barcelona skyline"
+        },
+        {
+          "depth": 0.55,
+          "name": "one-point-perspective street, scrolling panot pavement, façades"
+        },
+        {
+          "depth": 0.75,
+          "name": "palm trees in the wind"
+        },
+        {
+          "depth": 1.0,
+          "name": "DAVIITO walking (leg cycle, bob, arm swing) with rose + glass suitcase whose heart heals; long animated shadow"
+        },
+        {
+          "depth": 1.5,
+          "name": "petals carried by wind, embers"
+        }
+      ],
+      "sync": [
+        "one step per beat",
+        "end card slams on the final stab at 27.5 s: emblem + DAVIITO + QUE TARDE"
+      ],
+      "image": "assets/images/scenes/s06_nuevo_camino.png",
+      "layersManifest": "public/images/scenes/s06_nuevo_camino/manifest.json",
+      "nominal": [
+        750,
+        900
+      ]
+    }
+  ],
+  "renderer": "image"
+}

@@ -1,0 +1,59 @@
+{
+ "scene": "s02_amor_roto",
+ "width": 1296,
+ "height": 2304,
+ "bg": "images/scenes/s02_amor_roto/bg.jpg",
+ "full": "images/scenes/s02_amor_roto/full.jpg",
+ "bgDepth": 0.25,
+ "layers": [
+  {
+   "name": "curtain",
+   "file": "images/scenes/s02_amor_roto/curtain.png",
+   "x": 316,
+   "y": 0,
+   "w": 460,
+   "h": 831,
+   "depth": 0.45,
+   "mesh": true,
+   "coverage": 0.094
+  },
+  {
+   "name": "couple",
+   "file": "images/scenes/s02_amor_roto/couple.png",
+   "x": 0,
+   "y": 782,
+   "w": 1296,
+   "h": 1522,
+   "depth": 0.85,
+   "mesh": false,
+   "coverage": 0.613
+  },
+  {
+   "name": "heart",
+   "file": "images/scenes/s02_amor_roto/heart.png",
+   "x": 432,
+   "y": 520,
+   "w": 418,
+   "h": 366,
+   "depth": 1.35,
+   "mesh": false,
+   "coverage": 0.041
+  }
+ ],
+ "fx": {
+  "heart": [
+   640.4,
+   689.0
+  ],
+  "moon": [
+   1143.1,
+   103.3
+  ],
+  "city": [
+   964.1,
+   523.6,
+   1296.0,
+   771.7
+  ]
+ }
+}
