@@ -1,0 +1,32 @@
+{
+  "name": "daviito-que-tarde",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Motion comic musical QUE TARDE — DAVIITO. Remotion project + reusable template.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "analyze": "python3 scripts/analyze_audio.py",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc --noEmit && node scripts/validate.mjs",
+    "stills": "node scripts/stills.mjs",
+    "render:official": "remotion render src/index.ts Official out/DAVIITO_QUE_TARDE_OFFICIAL.mp4 --codec h264 --audio-codec aac --crf 18",
+    "render:lyrics": "remotion render src/index.ts Lyrics out/DAVIITO_QUE_TARDE_LYRICS.mp4 --codec h264 --audio-codec aac --crf 18",
+    "render:clean": "remotion render src/index.ts Clean out/DAVIITO_QUE_TARDE_CLEAN.mp4 --codec h264 --audio-codec aac --crf 18",
+    "render:all": "npm run render:official && npm run render:lyrics && npm run render:clean && bash scripts/finalize.sh"
+  },
+  "dependencies": {
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/archivo-black": "^5.3.1",
+    "@remotion/bundler": "^4.0.549",
+    "@remotion/cli": "^4.0.549",
+    "@remotion/media-utils": "^4.0.549",
+    "@remotion/renderer": "^4.0.549",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.32",
+    "typescript": "^7.0.2"
+  }
+}

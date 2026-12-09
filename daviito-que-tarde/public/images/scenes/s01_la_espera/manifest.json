@@ -1,0 +1,68 @@
+{
+ "scene": "s01_la_espera",
+ "width": 1296,
+ "height": 2304,
+ "bg": "images/scenes/s01_la_espera/bg.jpg",
+ "full": "images/scenes/s01_la_espera/full.jpg",
+ "bgDepth": 0.3,
+ "layers": [
+  {
+   "name": "man",
+   "file": "images/scenes/s01_la_espera/man.png",
+   "x": 0,
+   "y": 454,
+   "w": 831,
+   "h": 1019,
+   "depth": 0.85,
+   "mesh": false,
+   "coverage": 0.214
+  },
+  {
+   "name": "table",
+   "file": "images/scenes/s01_la_espera/table.png",
+   "x": 0,
+   "y": 1044,
+   "w": 1296,
+   "h": 1260,
+   "depth": 1.25,
+   "mesh": false,
+   "coverage": 0.464
+  }
+ ],
+ "fx": {
+  "flames": [
+   [
+    674.9,
+    1218.1
+   ],
+   [
+    834.6,
+    1325.6
+   ]
+  ],
+  "lamp": [
+   268.6,
+   172.2
+  ],
+  "city": [
+   771.3,
+   454.7,
+   1296.0,
+   964.6
+  ],
+  "rose": [
+   578.4,
+   1460.7
+  ],
+  "glasses": [
+   [
+    413.2,
+    1240.2
+   ],
+   [
+    1005.4,
+    1233.3
+   ]
+  ]
+ }
+}

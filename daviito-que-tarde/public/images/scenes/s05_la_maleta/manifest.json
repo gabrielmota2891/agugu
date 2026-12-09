@@ -1,0 +1,67 @@
+{
+ "scene": "s05_la_maleta",
+ "width": 1296,
+ "height": 2304,
+ "bg": "images/scenes/s05_la_maleta/bg.jpg",
+ "full": "images/scenes/s05_la_maleta/full.jpg",
+ "bgDepth": 0.25,
+ "layers": [
+  {
+   "name": "woman",
+   "file": "images/scenes/s05_la_maleta/woman.png",
+   "x": 892,
+   "y": 437,
+   "w": 404,
+   "h": 576,
+   "depth": 0.45,
+   "mesh": false,
+   "coverage": 0.066
+  },
+  {
+   "name": "man",
+   "file": "images/scenes/s05_la_maleta/man.png",
+   "x": 0,
+   "y": 0,
+   "w": 997,
+   "h": 1658,
+   "depth": 0.85,
+   "mesh": false,
+   "coverage": 0.409
+  },
+  {
+   "name": "suitcase",
+   "file": "images/scenes/s05_la_maleta/suitcase.png",
+   "x": 0,
+   "y": 996,
+   "w": 1296,
+   "h": 1308,
+   "depth": 1.15,
+   "mesh": false,
+   "coverage": 0.369
+  }
+ ],
+ "fx": {
+  "heart": [
+   757.5,
+   1584.7
+  ],
+  "suitcase": [
+   151.5,
+   992.2,
+   1296.0,
+   2080.8
+  ],
+  "lid": [
+   964.1,
+   992.2,
+   1296.0,
+   1722.5
+  ],
+  "window": [
+   964.1,
+   0.0,
+   1296.0,
+   689.0
+  ]
+ }
+}

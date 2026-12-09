@@ -1,0 +1,57 @@
+{
+ "scene": "s06_nuevo_camino",
+ "width": 1296,
+ "height": 2304,
+ "bg": "images/scenes/s06_nuevo_camino/bg.jpg",
+ "full": "images/scenes/s06_nuevo_camino/full.jpg",
+ "bgDepth": 0.2,
+ "layers": [
+  {
+   "name": "lamp",
+   "file": "images/scenes/s06_nuevo_camino/lamp.png",
+   "x": 0,
+   "y": 0,
+   "w": 280,
+   "h": 1824,
+   "depth": 0.6,
+   "mesh": false,
+   "coverage": 0.169
+  },
+  {
+   "name": "man",
+   "file": "images/scenes/s06_nuevo_camino/man.png",
+   "x": 90,
+   "y": 24,
+   "w": 1119,
+   "h": 2080,
+   "depth": 1.0,
+   "mesh": false,
+   "coverage": 0.365
+  },
+  {
+   "name": "palm",
+   "file": "images/scenes/s06_nuevo_camino/palm.png",
+   "x": 961,
+   "y": 0,
+   "w": 335,
+   "h": 650,
+   "depth": 1.35,
+   "mesh": true,
+   "coverage": 0.038
+  }
+ ],
+ "fx": {
+  "sun": [
+   964.1,
+   689.0
+  ],
+  "heart": [
+   1046.7,
+   1626.0
+  ],
+  "lampLight": [
+   261.7,
+   124.0
+  ]
+ }
+}

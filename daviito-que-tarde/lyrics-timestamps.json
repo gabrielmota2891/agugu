@@ -1,0 +1,446 @@
+{
+ "song": "QUE TARDE",
+ "artist": "DAVIITO",
+ "timingSource": "estimated-beat-grid+vocal-onsets",
+ "bpm": 98.08,
+ "windowStart": 140.7,
+ "lines": [
+  {
+   "index": 0,
+   "text": "Mucho te esperé,",
+   "start": 0.65,
+   "end": 2.862,
+   "words": [
+    {
+     "text": "MUCHO",
+     "start": 0.65,
+     "end": 1.319,
+     "highlight": true
+    },
+    {
+     "text": "TE",
+     "start": 1.383,
+     "end": 1.688,
+     "highlight": true
+    },
+    {
+     "text": "ESPERÉ",
+     "start": 1.688,
+     "end": 2.722,
+     "highlight": true
+    }
+   ]
+  },
+  {
+   "index": 1,
+   "text": "mucho te necesité,",
+   "start": 3.065,
+   "end": 5.309,
+   "words": [
+    {
+     "text": "MUCHO",
+     "start": 3.065,
+     "end": 3.676,
+     "highlight": true
+    },
+    {
+     "text": "TE",
+     "start": 3.676,
+     "end": 4.069,
+     "highlight": true
+    },
+    {
+     "text": "NECESITÉ",
+     "start": 4.087,
+     "end": 5.169,
+     "highlight": true
+    }
+   ]
+  },
+  {
+   "index": 2,
+   "text": "cuando más quería tus besos,",
+   "start": 5.512,
+   "end": 7.755,
+   "words": [
+    {
+     "text": "CUANDO",
+     "start": 5.512,
+     "end": 5.97,
+     "highlight": false
+    },
+    {
+     "text": "MÁS",
+     "start": 5.97,
+     "end": 6.13,
+     "highlight": false
+    },
+    {
+     "text": "QUERÍA",
+     "start": 6.13,
+     "end": 6.757,
+     "highlight": false
+    },
+    {
+     "text": "TUS",
+     "start": 6.757,
+     "end": 7.118,
+     "highlight": false
+    },
+    {
+     "text": "BESOS",
+     "start": 7.268,
+     "end": 7.616,
+     "highlight": false
+    }
+   ]
+  },
+  {
+   "index": 3,
+   "text": "tú no estabas, ¿qué iba a hacer?",
+   "start": 7.958,
+   "end": 10.202,
+   "words": [
+    {
+     "text": "TÚ",
+     "start": 7.958,
+     "end": 8.173,
+     "highlight": false
+    },
+    {
+     "text": "NO",
+     "start": 8.173,
+     "end": 8.401,
+     "highlight": false
+    },
+    {
+     "text": "ESTABAS",
+     "start": 8.417,
+     "end": 8.876,
+     "highlight": false
+    },
+    {
+     "text": "¿QUÉ",
+     "start": 8.876,
+     "end": 9.056,
+     "highlight": false
+    },
+    {
+     "text": "IBA",
+     "start": 9.056,
+     "end": 9.404,
+     "highlight": false
+    },
+    {
+     "text": "A",
+     "start": 9.404,
+     "end": 9.64,
+     "highlight": false
+    },
+    {
+     "text": "HACER?",
+     "start": 9.64,
+     "end": 10.063,
+     "highlight": false
+    }
+   ]
+  },
+  {
+   "index": 4,
+   "text": "Y ahora que otra me quiere,",
+   "start": 10.426,
+   "end": 12.649,
+   "words": [
+    {
+     "text": "Y",
+     "start": 10.426,
+     "end": 10.653,
+     "highlight": false
+    },
+    {
+     "text": "AHORA",
+     "start": 10.711,
+     "end": 11.029,
+     "highlight": false
+    },
+    {
+     "text": "QUE",
+     "start": 11.029,
+     "end": 11.447,
+     "highlight": false
+    },
+    {
+     "text": "OTRA",
+     "start": 11.447,
+     "end": 11.842,
+     "highlight": false
+    },
+    {
+     "text": "ME",
+     "start": 11.842,
+     "end": 12.087,
+     "highlight": false
+    },
+    {
+     "text": "QUIERE",
+     "start": 12.087,
+     "end": 12.509,
+     "highlight": false
+    }
+   ]
+  },
+  {
+   "index": 5,
+   "text": "ahora me quieres querer.",
+   "start": 12.852,
+   "end": 15.096,
+   "words": [
+    {
+     "text": "AHORA",
+     "start": 12.852,
+     "end": 13.58,
+     "highlight": false
+    },
+    {
+     "text": "ME",
+     "start": 13.617,
+     "end": 13.886,
+     "highlight": false
+    },
+    {
+     "text": "QUIERES",
+     "start": 13.886,
+     "end": 14.303,
+     "highlight": false
+    },
+    {
+     "text": "QUERER",
+     "start": 14.303,
+     "end": 14.956,
+     "highlight": false
+    }
+   ]
+  },
+  {
+   "index": 6,
+   "text": "Ella le dio vida a eso",
+   "start": 15.299,
+   "end": 17.543,
+   "words": [
+    {
+     "text": "ELLA",
+     "start": 15.299,
+     "end": 15.733,
+     "highlight": false
+    },
+    {
+     "text": "LE",
+     "start": 15.758,
+     "end": 15.929,
+     "highlight": false
+    },
+    {
+     "text": "DIO",
+     "start": 15.929,
+     "end": 16.267,
+     "highlight": false
+    },
+    {
+     "text": "VIDA",
+     "start": 16.347,
+     "end": 16.556,
+     "highlight": false
+    },
+    {
+     "text": "A",
+     "start": 16.556,
+     "end": 16.951,
+     "highlight": false
+    },
+    {
+     "text": "ESO",
+     "start": 16.951,
+     "end": 17.403,
+     "highlight": false
+    }
+   ]
+  },
+  {
+   "index": 7,
+   "text": "que tú dejaste perder.",
+   "start": 17.746,
+   "end": 19.989,
+   "words": [
+    {
+     "text": "QUE",
+     "start": 17.746,
+     "end": 17.972,
+     "highlight": false
+    },
+    {
+     "text": "TÚ",
+     "start": 17.972,
+     "end": 18.367,
+     "highlight": false
+    },
+    {
+     "text": "DEJASTE",
+     "start": 18.367,
+     "end": 19.203,
+     "highlight": false
+    },
+    {
+     "text": "PERDER",
+     "start": 19.203,
+     "end": 19.85,
+     "highlight": false
+    }
+   ]
+  },
+  {
+   "index": 8,
+   "text": "Ahora sí, ahora sí,",
+   "start": 20.317,
+   "end": 22.436,
+   "words": [
+    {
+     "text": "AHORA",
+     "start": 20.317,
+     "end": 20.921,
+     "highlight": true
+    },
+    {
+     "text": "SÍ",
+     "start": 20.957,
+     "end": 21.223,
+     "highlight": true
+    },
+    {
+     "text": "AHORA",
+     "start": 21.223,
+     "end": 21.973,
+     "highlight": true
+    },
+    {
+     "text": "SÍ",
+     "start": 22.027,
+     "end": 22.297,
+     "highlight": true
+    }
+   ]
+  },
+  {
+   "index": 9,
+   "text": "ahora tienes miedo de perderme.",
+   "start": 22.639,
+   "end": 24.883,
+   "words": [
+    {
+     "text": "AHORA",
+     "start": 22.639,
+     "end": 23.18,
+     "highlight": false
+    },
+    {
+     "text": "TIENES",
+     "start": 23.251,
+     "end": 23.475,
+     "highlight": false
+    },
+    {
+     "text": "MIEDO",
+     "start": 23.475,
+     "end": 23.962,
+     "highlight": false
+    },
+    {
+     "text": "DE",
+     "start": 24.079,
+     "end": 24.168,
+     "highlight": false
+    },
+    {
+     "text": "PERDERME",
+     "start": 24.168,
+     "end": 24.743,
+     "highlight": true
+    }
+   ]
+  },
+  {
+   "index": 10,
+   "text": "Cuando me tenías pa’ ti,",
+   "start": 25.086,
+   "end": 26.106,
+   "words": [
+    {
+     "text": "CUANDO",
+     "start": 25.086,
+     "end": 25.359,
+     "highlight": false
+    },
+    {
+     "text": "ME",
+     "start": 25.392,
+     "end": 25.528,
+     "highlight": false
+    },
+    {
+     "text": "TENÍAS",
+     "start": 25.545,
+     "end": 25.801,
+     "highlight": false
+    },
+    {
+     "text": "PA’",
+     "start": 25.851,
+     "end": 25.97,
+     "highlight": false
+    },
+    {
+     "text": "TI",
+     "start": 26.003,
+     "end": 26.138,
+     "highlight": false
+    }
+   ]
+  },
+  {
+   "index": 11,
+   "text": "se te olvidaba quererme.",
+   "start": 26.309,
+   "end": 27.33,
+   "words": [
+    {
+     "text": "SE",
+     "start": 26.309,
+     "end": 26.457,
+     "highlight": false
+    },
+    {
+     "text": "TE",
+     "start": 26.462,
+     "end": 26.605,
+     "highlight": false
+    },
+    {
+     "text": "OLVIDABA",
+     "start": 26.615,
+     "end": 27.029,
+     "highlight": false
+    },
+    {
+     "text": "QUERERME",
+     "start": 27.074,
+     "end": 27.361,
+     "highlight": true
+    }
+   ]
+  }
+ ],
+ "title": {
+  "text": "QUE TARDE",
+  "start": 27.38,
+  "highlight": true
+ }
+}
