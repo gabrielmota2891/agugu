@@ -33,9 +33,10 @@ const red = words.filter((w) => w.highlight).map((w) => w.text).join(" ");
 for (const h of ["MUCHO TE ESPERÉ", "MUCHO TE NECESITÉ", "AHORA SÍ", "PERDERME", "QUERERME"]) ok(red.includes(h), `highlight in red: ${h}`);
 ok(ly.title.text === "QUE TARDE" && ly.title.start < 30, "title card QUE TARDE scheduled");
 
-for (const f of ["OFFICIAL", "LYRICS", "CLEAN"]) {
-  const p = `out/DAVIITO_QUE_TARDE_${f}.mp4`;
+for (const f of ["OFFICIAL", "LYRICS", "CLEAN"].flatMap((v) => [`out/DAVIITO_QUE_TARDE_${v}.mp4`, `renders/DAVIITO_QUE_TARDE_${v}.mp4`])) {
+  const p = f;
   if (!fs.existsSync(p)) { console.log(`· ${p} not rendered yet (npm run render:all)`); continue; }
+  if (p.startsWith("renders/")) ok(fs.statSync(p).size < 95e6, `${p}: ${(fs.statSync(p).size / 1e6).toFixed(1)} MB (< 95 MB)`);
   const r = probe(p); const v = r.streams.find((s) => s.codec_type === "video"); const au = r.streams.find((s) => s.codec_type === "audio");
   ok(v.codec_name === "h264" && v.width === 1080 && v.height === 1920 && v.r_frame_rate === "30/1", `${f}: H.264 1080x1920 30fps`);
   ok(au && au.codec_name === "aac", `${f}: AAC audio`);

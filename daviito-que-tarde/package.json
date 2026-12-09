@@ -12,7 +12,7 @@
     "render:official": "remotion render src/index.ts Official out/DAVIITO_QUE_TARDE_OFFICIAL.mp4 --codec h264 --audio-codec aac --crf 18",
     "render:lyrics": "remotion render src/index.ts Lyrics out/DAVIITO_QUE_TARDE_LYRICS.mp4 --codec h264 --audio-codec aac --crf 18",
     "render:clean": "remotion render src/index.ts Clean out/DAVIITO_QUE_TARDE_CLEAN.mp4 --codec h264 --audio-codec aac --crf 18",
-    "render:all": "npm run render:official && npm run render:lyrics && npm run render:clean"
+    "render:all": "npm run render:official && npm run render:lyrics && npm run render:clean && bash scripts/finalize.sh"
   },
   "dependencies": {
     "@fontsource/anton": "^5.3.1",
