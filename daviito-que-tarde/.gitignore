@@ -1,7 +1,5 @@
 node_modules/
-out/stills/
-out/review/
-out/render.log
+out/
 .remotion/
 __pycache__/
 *.pyc
